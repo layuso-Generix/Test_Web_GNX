@@ -1,4 +1,9 @@
-## Invoice XML
+## Invoice XML · Generix Spain Standard
+
+XML format for sending B2B electronic invoices to Generix Spain.
+Complies with **Law 18/2022 (Crea y Crece)** and the AEAT Annex I code lists.
+
+---
 
 ### Is this for me?
 
@@ -7,7 +12,7 @@ If you work with JSON, see **Invoice JSON**.
 
 ---
 
-### Getting started
+### Get started in 4 steps
 
 1. **Download the schema** (XSD) from *Examples & schemas*. It is the official reference: if anything differs from this guide, the schema prevails.
 2. **Start from an example** in the same tab and adapt it to your data.
@@ -20,24 +25,29 @@ If you work with JSON, see **Invoice JSON**.
 
 ```
 InvoiceGNX
-└── Invoices                  Invoice batch
-    └── Invoice               One invoice
-        ├── InvoiceHeader     Number, date, type, correction
-        ├── Parties           Issuer, recipient and third party
-        ├── TaxesOutputs      Output taxes
-        ├── TaxesWithheld     Withholdings
-        ├── InvoiceTotals     Totals, general discounts and charges
-        ├── Items             Invoice lines
-        ├── PaymentDetails    Instalments and payment means
-        └── AdditionalData    Related documents and attachments
+├── FileHeader                  Version, Issuer type and Batch
+└── Invoices[]                  Invoices
+    ├── Parties
+    |   ├── SellerParty         Issuer
+    |   ├── BuyerParty          Recipient
+    |   └── ThirdParty          Third party
+    └── Invoice[]               One invoice
+        ├── InvoiceHeader       Number, type, correction
+        ├── InvoiceIssueData    Invoices Dates
+        ├── TaxesOutputs[]      Output taxes
+        ├── TaxesWithheld[]     Withholdings
+        ├── InvoiceTotals       Totals, general discounts and charges
+        ├── Items[]             Invoice lines
+        ├── PaymentDetails[]    Instalments and payment means
+        └── AdditionalData      Related documents and attachments
 ```
-<!-- REVISAR: completar con los bloques de primer nivel que falten (p. ej. FileHeader) -->
 
-Each block is detailed in the **Structure** tab.
+
+Each block is detailed in the **Structure** tab. Click 🔗 on any type to jump to its definition.
 
 ---
 
-### Rules worth knowing
+### Rules worth knowing from the start
 
 | Topic | Rule |
 |---|---|
@@ -56,7 +66,7 @@ Each block is detailed in the **Structure** tab.
 | Tab | Purpose |
 |---|---|
 | **Description** | This guide |
-| **Structure** | Every block and field: type, whether required, and constraints. Click 🔗 to jump to a type |
+| **Structure** | Every block and field: type, whether required, and constraints. |
 | **Enumerations** | Accepted values for each list, their meaning and where they are used |
 | **Examples & schemas** | Example and schema files to download |
 
@@ -65,7 +75,6 @@ Each block is detailed in the **Structure** tab.
 ### Versions
 
 Always work with the **current version** of the schema. Previous ones are under **Resources › Schema versions**.
-<!-- REVISAR: versión vigente y fecha -->
 
 ### Questions?
 

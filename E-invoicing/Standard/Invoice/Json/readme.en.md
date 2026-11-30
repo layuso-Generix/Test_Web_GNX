@@ -7,7 +7,7 @@ Complies with **Law 18/2022 (Crea y Crece)** and the AEAT Annex I code lists.
 
 ### Is this for me?
 
-Use this standard if your system **generates invoices in JSON** and sends them to Generix.
+Use this standard if your system **generates invoices in JSON** and sends them to Generix Spain.
 If you work with XML, see **Invoice XML**.
 
 ---
@@ -25,10 +25,15 @@ If you work with XML, see **Invoice XML**.
 
 ```
 InvoiceGNX
-└── Invoices[]                  Invoice batch
+├── FileHeader                  Version, Issuer type and Batch
+└── Invoices[]                  Invoices
+    ├── Parties
+    |   ├── SellerParty         Issuer
+    |   ├── BuyerParty          Recipient
+    |   └── ThirdParty          Third party
     └── Invoice[]               One invoice
-        ├── InvoiceHeader       Number, date, type, correction
-        ├── Parties             Issuer, recipient and third party
+        ├── InvoiceHeader       Number, type, correction
+        ├── InvoiceIssueData    Invoices Dates
         ├── TaxesOutputs[]      Output taxes
         ├── TaxesWithheld[]     Withholdings
         ├── InvoiceTotals       Totals, general discounts and charges
@@ -36,7 +41,7 @@ InvoiceGNX
         ├── PaymentDetails[]    Instalments and payment means
         └── AdditionalData      Related documents and attachments
 ```
-<!-- REVIEW: add any missing top-level blocks (e.g. FileHeader) -->
+
 
 Each block is detailed in the **Structure** tab. Click 🔗 on any type to jump to its definition.
 
@@ -61,7 +66,7 @@ Each block is detailed in the **Structure** tab. Click 🔗 on any type to jump 
 | Tab | Purpose |
 |---|---|
 | **Description** | This guide |
-| **Structure** | Every block and field: type, whether required, and constraints |
+| **Structure** | Every block and field: type, whether required, and constraints. |
 | **Enumerations** | Accepted values for each list, their meaning and where they are used |
 | **Examples & schemas** | Example and schema files to download |
 
@@ -70,7 +75,6 @@ Each block is detailed in the **Structure** tab. Click 🔗 on any type to jump 
 ### Versions
 
 Always work with the **current version** of the schema. Previous ones are under **Resources › Schema versions**.
-<!-- REVIEW: state the current version and date here -->
 
 ### Questions?
 

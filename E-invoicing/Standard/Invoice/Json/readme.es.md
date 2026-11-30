@@ -25,16 +25,22 @@ Si trabajas con XML, consulta **Factura XML**.
 
 ```
 InvoiceGNX
-└── Invoices[]                  Lote de facturas
-    └── Invoice[]               Una factura
-        ├── InvoiceHeader       Número, fecha, tipo, rectificativa
-        ├── Parties             Emisor, receptor y tercero
+├── FileHeader                  Version, Tipo de emisor y Lote de facturas
+└── Invoices[]                  Agrupación de facturas
+    ├── Parties
+    |   ├── SellerParty         Emisor
+    |   ├── BuyerParty          Destinatiario
+    |   └── ThirdParty          Tercero
+    └── Invoice[]               Una Factura
+        ├── InvoiceHeader       Número, Tipo, Rectificativa
+        ├── InvoiceIssueData    Fechas
         ├── TaxesOutputs[]      Impuestos repercutidos
         ├── TaxesWithheld[]     Retenciones
         ├── InvoiceTotals       Totales, descuentos y cargos generales
         ├── Items[]             Líneas de factura
         ├── PaymentDetails[]    Vencimientos y medio de pago
         └── AdditionalData      Documentos relacionados y anexos
+```
 ```
 <!-- REVISAR: completar con los bloques de primer nivel que falten (p. ej. FileHeader) -->
 
@@ -61,7 +67,7 @@ El detalle de cada bloque está en la pestaña **Estructura**. Pulsa 🔗 en cua
 | Pestaña | Para qué sirve |
 |---|---|
 | **Descripción** | Esta guía |
-| **Estructura** | Todos los bloques y campos: tipo, obligatoriedad y restricciones |
+| **Estructura** | Todos los bloques y campos: tipo, obligatoriedad y restricciones. |
 | **Enumeraciones** | Valores admitidos en cada lista, con su significado y dónde se usan |
 | **Ejemplos y schemas** | Ficheros de ejemplo y schema para descargar |
 
@@ -70,7 +76,6 @@ El detalle de cada bloque está en la pestaña **Estructura**. Pulsa 🔗 en cua
 ### Versiones
 
 Trabaja siempre con la **versión vigente** del schema. Las anteriores están en **Recursos › Versiones de esquemas**.
-<!-- REVISAR: indicar aquí la versión vigente y la fecha -->
 
 ### ¿Dudas?
 
