@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "GNX · Perfil de entrada para UBL 2.5 / SPFE (2026-11-14)",
+  "title": "GNX · Standard JSON · SPFE",
   "type": "object",
   "properties": {
     "InvoiceGNX": {
