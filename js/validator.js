@@ -70,6 +70,20 @@
   function parseStrict(text) {
     const source = text.replace(/^\uFEFF/, '');
     const data = JSON.parse(source);
+    // Tras JSON.parse, la sintaxis ya es válida. Detectar miembros duplicados
+    // antes de que el modelo de objetos oculte uno de los dos valores.
+    const scopes = [];
+    const members = /("(?:\\[\s\S]|[^"\\])*")(\s*:)?|[{}\[\]]/g;
+    for (const part of source.matchAll(members)) {
+      const symbol = part[0];
+      if (symbol === '{' || symbol === '[') scopes.push(new Set());
+      else if (symbol === '}' || symbol === ']') scopes.pop();
+      else if (part[2]) {
+        const name = JSON.parse(part[1]), keys = scopes[scopes.length-1];
+        if (keys.has(name)) throw new SyntaxError('Propiedad JSON duplicada: ' + name);
+        keys.add(name);
+      }
+    }
     const tokens = /"(?:\\[\s\S]|[^"\\])*"|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
     for (const match of source.matchAll(tokens)) {
       const raw = match[0];
@@ -225,11 +239,31 @@
 
   const compiled = new Map();   // ruta del schema → validador compilado
 
+  const invoiceJson = 'E-invoicing/Standard/Invoice/Json/GNX_Invoice_Schema_Json.json';
+  const invoiceXml = 'E-invoicing/Standard/Invoice/Xml/GNX_Schema_xml.xsd';
+  async function businessChecks(input, submissionDate) {
+    const { checkInvoice } = await import('./gnx-aeat.mjs');
+    return checkInvoice({
+      ...input, submissionDate,
+      readNumber(raw) {
+        const n=Number(raw);
+        if (!Number.isFinite(n)) throw new Error('Número XML fuera de rango.');
+        const a=decimal(raw.replace(/^\+/,'')), b=decimal(n);
+        if (a.digits!==b.digits || a.power!==b.power) throw new Error('Pérdida de precisión en el número XML '+raw);
+        return n;
+      },
+      async validateModel(data) {
+        const check = await ENGINES.json.compile(invoiceJson);
+        return check(data) ? [] : relevantErrors(check.errors).map(explain);
+      }
+    });
+  }
+
   const ENGINES = {
     /* ── JSON Schema (Ajv) ─────────────────────────────── */
     json: {
       label: 'JSON Schema',
-      async validate(text, schemaPath) {
+      async validate(text, schemaPath, submissionDate) {
         let data;
         try { data = parseStrict(text); } catch (e) {
           return { status: e.name === 'PrecisionError' ? 'warning' : 'syntax',
@@ -237,7 +271,10 @@
         }
         const validate = await this.compile(schemaPath);
         const { lines, map } = serializeWithMap(data);
-        if (validate(data)) return { status: 'valid', errors: [], viewer: lines.join('\n'), lines: [] };
+        if (validate(data)) {
+          const errors = schemaPath === invoiceJson ? await businessChecks({data}, submissionDate) : [];
+          return { status: errors.length ? 'invalid' : 'valid', errors, viewer: lines.join('\n'), lines: [] };
+        }
         const unique = new Map();
         relevantErrors(validate.errors)
           .map(explain).forEach((e) => unique.set(`${e.path}|${e.message}`, e));
@@ -278,7 +315,7 @@
       label: 'XSD',
       validators: new Map(),   // ruta del XSD → { lib, validator }
 
-      async validate(text, schemaPath) {
+      async validate(text, schemaPath, submissionDate) {
         const xml = text.replace(/^\uFEFF/, '');
 
         // 1. Sintaxis XML (rápido, sin librerías)
@@ -289,13 +326,17 @@
             errors: [{ path: '(raíz)', message: parseError.textContent.trim().split('\n')[0] }] };
         }
 
+        if (dom.doctype && schemaPath === invoiceXml) return {
+          status: 'invalid', viewer: xml, lines: [], errors: [{path:'/', message:'El formato de factura no admite DTD.'}]
+        };
+
         // 2. Validación contra el XSD
         const { lib, validator } = await this.compile(schemaPath);
         let doc;
         try {
           doc = lib.XmlDocument.fromString(xml);
           validator.validate(doc);
-          return { status: 'valid', errors: [], viewer: xml, lines: [] };
+
         } catch (e) {
           const details = Array.isArray(e.details) && e.details.length ? e.details : [{ message: e.message }];
           const errors = details.map((d) => ({
@@ -307,6 +348,8 @@
         } finally {
           if (doc) doc.dispose();
         }
+        const errors = schemaPath === invoiceXml ? await businessChecks({dom}, submissionDate) : [];
+        return { status: errors.length ? 'invalid' : 'valid', errors, viewer: xml, lines: [] };
       },
 
       /** Carga la librería, descarga el XSD (y sus include/import) y compila el validador una sola vez */
@@ -412,21 +455,6 @@
 
     refresh();
     if (!lastFile) renderSummary('info', '', []);
-
-    const pending = window._pendingValidation;
-    if (pending) {
-      window._pendingValidation = null;
-      const want = pending.format === 'xml' ? /\.xsd$/i : /\.json$/i;
-      const opt = [...sel.options].find((o) => o.value && want.test(o.value) && /invoice/i.test(o.value))
-        || [...sel.options].find((o) => o.value && want.test(o.value));
-      if (opt) {
-        sel.value = opt.value;
-        refresh();
-        lastFile = { name: pending.name, text: pending.text };
-        run(lastFile);
-      }
-    }
-
   }
 
   async function readFile(file) {
